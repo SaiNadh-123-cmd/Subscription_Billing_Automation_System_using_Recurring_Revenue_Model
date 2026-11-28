@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.database import get_db, engine, run_migrations
 from app import models
-from app.routers import auth, plans, customers, subscriptions, billing, invoices, audit, pages
+from app.routers import auth, plans, customers, subscriptions, billing, invoices, audit, pages, payments, webhooks
 
 # Ensure base metadata tables exist and run safe non-destructive column migrations
 models.Base.metadata.create_all(bind=engine)
@@ -39,6 +39,14 @@ tags_metadata = [
     {
         "name": "Billing & Invoices",
         "description": "Automated invoice generation, filtering, line-item inspection, and PDF statement downloads.",
+    },
+    {
+        "name": "Payments",
+        "description": "Payment processing, mock gateway simulation, and payment transaction tracking.",
+    },
+    {
+        "name": "Webhooks",
+        "description": "Payment gateway webhook notifications and automated subscription state updates.",
     },
     {
         "name": "System",
@@ -88,6 +96,14 @@ app.include_router(invoices.router, prefix="/invoices", include_in_schema=False)
 # 8. Audit Logging System Router (Primary path /audit-logs, alias /api/audit-logs)
 app.include_router(audit.router, prefix="/audit-logs")
 app.include_router(audit.router, prefix="/api/audit-logs", include_in_schema=False)
+
+# 9. Payment Gateway & Transaction Router (Primary path /payments, alias /api/payments)
+app.include_router(payments.router, prefix="/payments")
+app.include_router(payments.router, prefix="/api/payments", include_in_schema=False)
+
+# 10. Webhook Processor Router (Primary path /webhooks, alias /api/webhooks)
+app.include_router(webhooks.router, prefix="/webhooks")
+app.include_router(webhooks.router, prefix="/api/webhooks", include_in_schema=False)
 
 
 @app.get("/api/health", tags=["System"])

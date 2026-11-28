@@ -63,6 +63,8 @@ class InvoiceStatus(str, enum.Enum):
     DRAFT = "draft"
     PAID = "paid"
     UNPAID = "unpaid"
+    FAILED = "failed"
+    REFUNDED = "refunded"
     VOID = "void"
 
 
@@ -200,6 +202,7 @@ class Subscription(Base):
     billing_cycles = relationship("BillingCycle", back_populates="subscription", cascade="all, delete-orphan")
     invoices = relationship("Invoice", back_populates="subscription", cascade="all, delete-orphan")
     proration_adjustments = relationship("ProrationAdjustment", back_populates="subscription", cascade="all, delete-orphan")
+    plan_changes = relationship("PlanChangeHistory", back_populates="subscription", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<Subscription(id={self.id}, customer_id={self.customer_id}, plan_id={self.plan_id}, status='{self.status}')>"
@@ -261,8 +264,10 @@ class Invoice(Base):
     invoice_date = Column(DateTime(timezone=True), nullable=False)
     due_date = Column(DateTime(timezone=True), nullable=False)
     subtotal = Column(Float, nullable=False, default=0.0)
+    tax_rate = Column(Float, nullable=False, default=18.0)
     tax_amount = Column(Float, nullable=False, default=0.0)
     total_amount = Column(Float, nullable=False, default=0.0)
+    line_items = Column(JSON, nullable=True)
     status = Column(String(20), nullable=False, default=InvoiceStatus.UNPAID.value, index=True)
     created_at = Column(
         DateTime(timezone=True),
@@ -301,6 +306,7 @@ class Payment(Base):
     id = Column(Integer, primary_key=True, index=True)
     invoice_id = Column(Integer, ForeignKey("invoices.id", ondelete="CASCADE"), nullable=False, index=True)
     payment_reference = Column(String(100), unique=True, index=True, nullable=False)
+    transaction_id = Column(String(100), unique=True, index=True, nullable=True)
     amount = Column(Float, nullable=False)
     payment_method = Column(String(50), nullable=False)
     status = Column(String(20), nullable=False, default=PaymentStatus.PENDING.value, index=True)
@@ -394,4 +400,38 @@ class ProrationAdjustment(Base):
 
     def __repr__(self) -> str:
         return f"<ProrationAdjustment(id={self.id}, sub_id={self.subscription_id}, {self.old_plan_name}->{self.new_plan_name}, net={self.net_amount_due})>"
+
+
+# ==========================================
+# 9. PlanChangeHistory Model
+# ==========================================
+
+class PlanChangeHistory(Base):
+    """
+    Historical log of plan changes and proration adjustments for mid-cycle upgrades and downgrades.
+    """
+    __tablename__ = "plan_change_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    subscription_id = Column(Integer, ForeignKey("subscriptions.id", ondelete="CASCADE"), nullable=False, index=True)
+    old_plan_id = Column(Integer, ForeignKey("plans.id", ondelete="RESTRICT"), nullable=False, index=True)
+    new_plan_id = Column(Integer, ForeignKey("plans.id", ondelete="RESTRICT"), nullable=False, index=True)
+    remaining_days = Column(Integer, nullable=False, default=0)
+    credit_amount = Column(Float, nullable=False, default=0.0)
+    charge_amount = Column(Float, nullable=False, default=0.0)
+    adjustment_amount = Column(Float, nullable=False, default=0.0)
+    changed_at = Column(
+        DateTime(timezone=True),
+        default=utc_now,
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    # Relationships
+    subscription = relationship("Subscription", back_populates="plan_changes")
+    old_plan = relationship("Plan", foreign_keys=[old_plan_id])
+    new_plan = relationship("Plan", foreign_keys=[new_plan_id])
+
+    def __repr__(self) -> str:
+        return f"<PlanChangeHistory(id={self.id}, sub_id={self.subscription_id}, old_plan={self.old_plan_id}, new_plan={self.new_plan_id}, adj={self.adjustment_amount})>"
 

@@ -22,7 +22,7 @@ def _fmt_date(dt: Optional[datetime]) -> str:
 
 
 def _fmt_currency(amount: float) -> str:
-    return f"${float(amount):,.2f}"
+    return f"Rs. {float(amount):,.2f}"
 
 
 class _InvoicePDF(FPDF):
@@ -57,11 +57,16 @@ def generate_invoice_pdf(
     subtotal: float,
     tax_amount: float,
     total_amount: float,
+    tax_rate: float = 18.0,
+    line_items: Optional[list] = None,
+    transaction_id: Optional[str] = None,
+    payment_date: Optional[datetime] = None,
     cycle_start_date: Optional[datetime] = None,
     cycle_end_date: Optional[datetime] = None,
 ) -> bytes:
     """
-    Constructs a cleanly styled PDF invoice in memory and returns raw PDF bytes.
+    Constructs a cleanly styled, itemized PDF invoice in memory and returns raw PDF bytes.
+    Formatted with Rs. currency and structured line items.
     """
     pdf = _InvoicePDF(orientation="P", unit="mm", format="A4")
     pdf.set_auto_page_break(auto=True, margin=25)
@@ -101,9 +106,15 @@ def generate_invoice_pdf(
     # Status Pill
     status_upper = _safe_text(status).upper()
     if status_upper == "PAID":
-        pill_fill = (16, 185, 129)  # Emerald
+        pill_fill = (16, 185, 129)   # Emerald Green
     elif status_upper == "UNPAID":
-        pill_fill = (245, 158, 11)  # Amber
+        pill_fill = (245, 158, 11)   # Amber
+    elif status_upper == "FAILED":
+        pill_fill = (239, 68, 68)    # Red
+    elif status_upper == "REFUNDED":
+        pill_fill = (139, 92, 246)   # Purple
+    elif status_upper == "VOID":
+        pill_fill = (71, 85, 105)    # Gray
     else:
         pill_fill = (100, 116, 139)  # Slate
 
@@ -192,20 +203,41 @@ def generate_invoice_pdf(
     pdf.cell(col_unit, 9, "UNIT PRICE", border=0, align="R", fill=True)
     pdf.cell(col_amt, 9, "AMOUNT  ", border=0, align="R", fill=True, ln=1)
 
-    # Row 1: Plan Subscription Charge
-    pdf.set_x(15)
-    pdf.set_font("Helvetica", "B", 10)
-    pdf.set_text_color(15, 23, 42)
-    item_desc = f"{_safe_text(plan_name)} Subscription"
-    pdf.cell(col_desc, 10, f"  {item_desc}", border="B")
-    pdf.set_font("Helvetica", "", 9)
-    pdf.set_text_color(71, 85, 105)
-    pdf.cell(col_interval, 10, _safe_text(billing_interval).capitalize(), border="B", align="C")
-    pdf.cell(col_qty, 10, "1", border="B", align="C")
-    pdf.cell(col_unit, 10, _fmt_currency(subtotal), border="B", align="R")
-    pdf.set_font("Helvetica", "B", 10)
-    pdf.set_text_color(15, 23, 42)
-    pdf.cell(col_amt, 10, f"{_fmt_currency(subtotal)}  ", border="B", align="R", ln=1)
+    # Print Itemized Line Items or Fallback Plan Item
+    if line_items and len(line_items) > 0:
+        for itm in line_items:
+            desc = itm.get("description", f"{plan_name} Subscription")
+            interval_str = itm.get("billing_interval", billing_interval)
+            qty_str = str(itm.get("quantity", 1))
+            unit_val = float(itm.get("unit_price", itm.get("amount", 0.0)))
+            amt_val = float(itm.get("amount", 0.0))
+
+            pdf.set_x(15)
+            pdf.set_font("Helvetica", "B", 9.5)
+            pdf.set_text_color(15, 23, 42)
+            pdf.cell(col_desc, 9, f"  {_safe_text(desc)}", border="B")
+            pdf.set_font("Helvetica", "", 9)
+            pdf.set_text_color(71, 85, 105)
+            pdf.cell(col_interval, 9, _safe_text(interval_str).capitalize(), border="B", align="C")
+            pdf.cell(col_qty, 9, qty_str, border="B", align="C")
+            pdf.cell(col_unit, 9, _fmt_currency(unit_val), border="B", align="R")
+            pdf.set_font("Helvetica", "B", 9.5)
+            pdf.set_text_color(15, 23, 42)
+            pdf.cell(col_amt, 9, f"{_fmt_currency(amt_val)}  ", border="B", align="R", ln=1)
+    else:
+        pdf.set_x(15)
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.set_text_color(15, 23, 42)
+        item_desc = f"{_safe_text(plan_name)} Subscription"
+        pdf.cell(col_desc, 10, f"  {item_desc}", border="B")
+        pdf.set_font("Helvetica", "", 9)
+        pdf.set_text_color(71, 85, 105)
+        pdf.cell(col_interval, 10, _safe_text(billing_interval).capitalize(), border="B", align="C")
+        pdf.cell(col_qty, 10, "1", border="B", align="C")
+        pdf.cell(col_unit, 10, _fmt_currency(subtotal), border="B", align="R")
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.set_text_color(15, 23, 42)
+        pdf.cell(col_amt, 10, f"{_fmt_currency(subtotal)}  ", border="B", align="R", ln=1)
 
     # --------------------------------------------------
     # 4. Financial Totals Box
@@ -224,7 +256,8 @@ def generate_invoice_pdf(
 
     pdf.set_x(totals_x)
     pdf.set_text_color(71, 85, 105)
-    pdf.cell(label_w, 7, "Standard Tax (18%):", align="L")
+    tax_label = f"Standard GST ({tax_rate:g}%):"
+    pdf.cell(label_w, 7, tax_label, align="L")
     pdf.set_text_color(15, 23, 42)
     pdf.cell(val_w, 7, _fmt_currency(tax_amount), align="R", ln=1)
 
@@ -237,12 +270,44 @@ def generate_invoice_pdf(
     pdf.cell(val_w, 10, f"{_fmt_currency(total_amount)}  ", fill=True, align="R", ln=1)
 
     # --------------------------------------------------
-    # 5. Notes / Payment Terms Block
+    # 5. Payment Receipt Confirmation (if Paid)
     # --------------------------------------------------
-    pdf.ln(16)
+    if status_upper == "PAID":
+        pdf.ln(6)
+        pdf.set_x(15)
+        pdf.set_fill_color(240, 253, 244)  # Emerald-50
+        pdf.set_draw_color(187, 247, 208)  # Emerald-200
+        pdf.set_font("Helvetica", "B", 8.5)
+        pdf.set_text_color(22, 101, 52)     # Emerald-800
+        receipt_str = "  [PAID IN FULL]"
+        if transaction_id:
+            receipt_str += f"  |  Gateway Transaction ID: {_safe_text(transaction_id)}"
+        if payment_date:
+            receipt_str += f"  |  Payment Date: {_fmt_date(payment_date)}"
+        pdf.cell(180, 8, receipt_str, border=1, fill=True, ln=1)
+
+    # --------------------------------------------------
+    # 6. Notes / Payment Terms Block
+    # --------------------------------------------------
+    pdf.ln(10)
     pdf.set_x(15)
     pdf.set_fill_color(248, 250, 252)
     pdf.set_draw_color(226, 232, 240)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_text_color(51, 65, 85)
+    pdf.cell(180, 7, "  PAYMENT TERMS & NOTES", border="LTR", fill=True, ln=1)
+
+    pdf.set_x(15)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_text_color(100, 116, 139)
+    note_text = (
+        "  Please remit payment referencing your Invoice Number. "
+        "All subscription plans and proration adjustments include 18% standard GST. "
+        "For billing inquiries or plan adjustments, contact billing@subbilling.io."
+    )
+    pdf.multi_cell(180, 5.5, note_text, border="LBR", fill=True)
+
+    return bytes(pdf.output())
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(51, 65, 85)
     pdf.cell(180, 7, "  PAYMENT TERMS & NOTES", border="LTR", fill=True, ln=1)

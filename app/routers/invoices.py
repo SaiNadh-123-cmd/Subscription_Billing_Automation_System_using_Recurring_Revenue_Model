@@ -20,6 +20,7 @@ from app.models import (
     Customer,
     Invoice,
     InvoiceStatus,
+    Payment,
     Plan,
     Subscription,
     SubscriptionStatus,
@@ -167,6 +168,17 @@ def generate_invoices(
         tax_amount = round(subtotal * STANDARD_TAX_RATE, 2)
         total_amount = round(subtotal + tax_amount, 2)
 
+        line_items = [
+            {
+                "description": f"{plan.name} ({plan.billing_interval.capitalize()} Subscription)",
+                "plan_name": plan.name,
+                "billing_interval": plan.billing_interval,
+                "quantity": 1,
+                "unit_price": subtotal,
+                "amount": subtotal,
+            }
+        ]
+
         new_invoice = Invoice(
             invoice_number=invoice_number,
             subscription_id=sub.id,
@@ -175,8 +187,10 @@ def generate_invoices(
             invoice_date=now,
             due_date=now + timedelta(days=15),
             subtotal=subtotal,
+            tax_rate=18.0,
             tax_amount=tax_amount,
             total_amount=total_amount,
+            line_items=line_items,
             status=InvoiceStatus.UNPAID.value,
             created_at=now,
             updated_at=now,
@@ -313,16 +327,29 @@ def get_invoice_detail(
     plan_name = plan.name if plan else "Subscription Plan"
     billing_interval = plan.billing_interval if plan else "monthly"
 
-    line_items = [
-        InvoiceLineItem(
-            description=f"{plan_name} ({billing_interval.capitalize()} Recurring Subscription)",
-            plan_name=plan_name,
-            billing_interval=billing_interval,
-            quantity=1,
-            unit_price=round(float(inv.subtotal), 2),
-            amount=round(float(inv.subtotal), 2),
-        )
-    ]
+    if inv.line_items and isinstance(inv.line_items, list) and len(inv.line_items) > 0:
+        line_items = [
+            InvoiceLineItem(
+                description=itm.get("description", f"{plan_name} Subscription Charge"),
+                plan_name=itm.get("plan_name", plan_name),
+                billing_interval=itm.get("billing_interval", billing_interval),
+                quantity=int(itm.get("quantity", 1)),
+                unit_price=round(float(itm.get("unit_price", itm.get("amount", 0.0))), 2),
+                amount=round(float(itm.get("amount", 0.0)), 2),
+            )
+            for itm in inv.line_items
+        ]
+    else:
+        line_items = [
+            InvoiceLineItem(
+                description=f"{plan_name} ({billing_interval.capitalize()} Recurring Subscription)",
+                plan_name=plan_name,
+                billing_interval=billing_interval,
+                quantity=1,
+                unit_price=round(float(inv.subtotal), 2),
+                amount=round(float(inv.subtotal), 2),
+            )
+        ]
 
     return InvoiceDetailResponse(
         id=inv.id,
@@ -346,7 +373,7 @@ def get_invoice_detail(
         subscription_status=sub.status if sub else None,
         cycle_start_date=cycle.cycle_start_date if cycle else None,
         cycle_end_date=cycle.cycle_end_date if cycle else None,
-        tax_rate=STANDARD_TAX_RATE,
+        tax_rate=float(inv.tax_rate if inv.tax_rate is not None else 18.0) / 100.0 if (inv.tax_rate and inv.tax_rate > 1) else float(inv.tax_rate or 0.18),
         line_items=line_items,
     )
 
@@ -384,6 +411,14 @@ def download_invoice_pdf(
     plan = sub.plan if sub else None
     cycle = inv.billing_cycle
 
+    # Fetch any associated successful payment record for receipt footer
+    payment = (
+        db.query(Payment)
+        .filter(Payment.invoice_id == inv.id, Payment.status == "success")
+        .order_by(Payment.id.desc())
+        .first()
+    )
+
     pdf_bytes = generate_invoice_pdf(
         invoice_number=inv.invoice_number,
         status=inv.status,
@@ -399,6 +434,10 @@ def download_invoice_pdf(
         subtotal=float(inv.subtotal),
         tax_amount=float(inv.tax_amount),
         total_amount=float(inv.total_amount),
+        tax_rate=float(inv.tax_rate if inv.tax_rate is not None else 18.0),
+        line_items=inv.line_items,
+        transaction_id=payment.transaction_id if payment else None,
+        payment_date=payment.payment_date if payment else None,
         cycle_start_date=cycle.cycle_start_date if cycle else None,
         cycle_end_date=cycle.cycle_end_date if cycle else None,
     )

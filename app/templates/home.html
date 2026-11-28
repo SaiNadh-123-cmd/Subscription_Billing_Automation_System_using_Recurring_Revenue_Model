@@ -77,6 +77,16 @@
                 <span id="sidebarInvoiceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hidden">0</span>
             </button>
 
+            <button data-tab="payments" class="nav-tab-btn sidebar-link-inactive w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-sm font-medium transition">
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                    <span>Payments</span>
+                </span>
+                <span id="sidebarPaymentsBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hidden">0</span>
+            </button>
+
             <div class="pt-5 px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Developer</div>
 
             <a href="/docs" target="_blank" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-indigo-300 text-sm font-medium transition">
@@ -207,7 +217,7 @@
                                     <p class="text-slate-400 text-sm mt-1">Automated recurring billing interval</p>
                                 </div>
                                 <div class="text-left sm:text-right">
-                                    <div class="text-3xl font-extrabold text-white" id="planPrice">$29.00</div>
+                                    <div class="text-3xl font-extrabold text-white" id="planPrice">₹29.00</div>
                                     <span class="text-xs text-slate-400" id="planIntervalText">per month</span>
                                 </div>
                             </div>
@@ -676,7 +686,7 @@
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
                         <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Total Amount</div>
-                        <div id="invStatRevenue" class="text-2xl font-extrabold text-white mt-2">$0.00</div>
+                        <div id="invStatRevenue" class="text-2xl font-extrabold text-white mt-2">₹0.00</div>
                         <div class="text-[11px] text-slate-500 mt-1">Includes 18% standard tax</div>
                     </div>
                 </div>
@@ -745,6 +755,105 @@
                             <tbody id="invoicesTableBody" class="divide-y divide-slate-800/80 text-slate-300">
                                 <tr>
                                     <td colspan="7" class="py-8 text-center text-slate-500">Loading invoices...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================== -->
+            <!-- TAB 4: PAYMENTS & TRANSACTIONS                     -->
+            <!-- ================================================== -->
+            <section id="view-payments" class="hidden space-y-6">
+                <!-- Payment KPI Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Transactions</div>
+                        <div id="payStatTotal" class="text-2xl font-extrabold text-white mt-2">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Gateway processed records</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Successful</div>
+                        <div id="payStatSuccess" class="text-2xl font-extrabold text-emerald-400 mt-2">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Settled payments</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-rose-400">Failed / Rejected</div>
+                        <div id="payStatFailed" class="text-2xl font-extrabold text-rose-400 mt-2">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Declined or gateway errors</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Volume Processed</div>
+                        <div id="payStatVolume" class="text-2xl font-extrabold text-white mt-2">₹0.00</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Total revenue collected</div>
+                    </div>
+                </div>
+
+                <!-- Payments Management Panel -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                Payment Transactions & Gateway
+                            </h2>
+                            <p class="text-slate-400 text-xs mt-0.5">Mock gateway integration with unique transaction IDs (TXNxxxxxxxx), webhook processing, and instant invoice settlement.</p>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">
+                                POST /payments/process
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Search & Status Filter Bar -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
+                            <!-- Search Bar -->
+                            <div class="relative flex-1 max-w-md">
+                                <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input type="text" id="paymentSearchInput" placeholder="Search by Transaction ID (TXN...) or Invoice (INV-)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none">
+                            </div>
+
+                            <!-- Status Filter Dropdown -->
+                            <select id="paymentStatusFilter" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none min-w-[140px]">
+                                <option value="">All Statuses</option>
+                                <option value="success">Successful</option>
+                                <option value="failed">Failed</option>
+                                <option value="refunded">Refunded</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+
+                        <button id="refreshPaymentsBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+
+                    <!-- Payments Data Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-950/80 text-slate-400 uppercase tracking-wider text-[11px] border-b border-slate-800">
+                                <tr>
+                                    <th class="py-3.5 px-4">Transaction ID</th>
+                                    <th class="py-3.5 px-4">Invoice #</th>
+                                    <th class="py-3.5 px-4">Customer</th>
+                                    <th class="py-3.5 px-4">Method</th>
+                                    <th class="py-3.5 px-4 text-right">Amount</th>
+                                    <th class="py-3.5 px-4 text-center">Status</th>
+                                    <th class="py-3.5 px-4">Date</th>
+                                    <th class="py-3.5 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody" class="divide-y divide-slate-800/80 text-slate-300">
+                                <tr>
+                                    <td colspan="8" class="py-8 text-center text-slate-500">Loading payments...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -835,14 +944,22 @@
                         <span class="text-slate-300">New Plan Charge</span>
                         <span id="prevNewCharge" class="text-slate-200 font-mono font-semibold">+₹1000.00</span>
                     </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-300">Net Adjustment</span>
+                        <span id="prevAmountDue" class="text-indigo-300 font-mono font-semibold">₹500.00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-slate-400">
+                        <span>Standard GST (18%)</span>
+                        <span id="prevTaxAmount" class="font-mono text-slate-300 font-semibold">+₹90.00</span>
+                    </div>
                     <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-sm">
-                        <span class="font-bold text-white">Amount Due</span>
-                        <span id="prevAmountDue" class="font-extrabold text-indigo-400 font-mono text-base">₹500.00</span>
+                        <span class="font-bold text-white">Total Amount Due</span>
+                        <span id="prevTotalDue" class="font-extrabold text-indigo-400 font-mono text-base">₹590.00</span>
                     </div>
                 </div>
 
                 <p class="text-[11px] text-slate-500 italic">
-                    * Confirming will update your plan immediately and generate an adjustment invoice for the prorated amount.
+                    * Confirming will update your plan immediately, calculate 18% GST, and issue an itemized adjustment invoice.
                 </p>
             </div>
 
@@ -854,6 +971,113 @@
                     </svg>
                     <span>Confirm Upgrade</span>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Processing Modal (Pay Now) -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Pay Invoice</h3>
+                        <p class="text-xs text-slate-400">Instant Mock Gateway Settlement</p>
+                    </div>
+                </div>
+                <button id="closePaymentModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs">
+                <!-- Invoice Overview Box -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-500 uppercase block font-semibold">Invoice Number</span>
+                        <span id="payModalInvoiceNumber" class="font-mono font-bold text-white text-sm">INV-...</span>
+                        <span id="payModalCustomer" class="text-slate-400 block text-[11px] mt-0.5">Customer</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-500 uppercase block font-semibold">Total Due</span>
+                        <span id="payModalAmount" class="font-extrabold text-emerald-400 font-mono text-lg">₹0.00</span>
+                        <span class="text-[10px] text-slate-500 block">incl. 18% GST</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector -->
+                <div>
+                    <label class="block text-xs uppercase font-semibold text-slate-300 mb-2">Payment Method</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer border border-slate-800 hover:border-slate-700 rounded-xl p-3 bg-slate-950/70 text-center transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
+                            <input type="radio" name="paymentMethodRadio" value="card" checked class="sr-only">
+                            <span class="block font-semibold text-white">Credit Card</span>
+                            <span class="text-[10px] text-slate-500 block">Visa / Master</span>
+                        </label>
+                        <label class="cursor-pointer border border-slate-800 hover:border-slate-700 rounded-xl p-3 bg-slate-950/70 text-center transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
+                            <input type="radio" name="paymentMethodRadio" value="upi" class="sr-only">
+                            <span class="block font-semibold text-white">UPI</span>
+                            <span class="text-[10px] text-slate-500 block">Instant Autopay</span>
+                        </label>
+                        <label class="cursor-pointer border border-slate-800 hover:border-slate-700 rounded-xl p-3 bg-slate-950/70 text-center transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
+                            <input type="radio" name="paymentMethodRadio" value="net_banking" class="sr-only">
+                            <span class="block font-semibold text-white">Net Banking</span>
+                            <span class="text-[10px] text-slate-500 block">Major Banks</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Gateway Simulation Selector -->
+                <div>
+                    <label class="block text-xs uppercase font-semibold text-slate-300 mb-1.5">Simulation Mode</label>
+                    <select id="payModalSimulationSelect" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        <option value="">Realistic Gateway (85% Success / 15% Gateway Reject)</option>
+                        <option value="success">Force Gateway Success (Test Mode)</option>
+                        <option value="failed">Force Gateway Failure (Test Mode)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/40 flex items-center justify-end gap-3">
+                <button id="btnCancelPayment" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Cancel</button>
+                <button id="btnSubmitPayment" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span>Process Payment</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Details Receipt Modal -->
+    <div id="paymentDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-base font-bold text-white">Payment Receipt</h3>
+                </div>
+                <button id="closePayDetailModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs" id="paymentDetailModalBody">
+                <div class="py-8 text-center text-slate-500">Loading payment details...</div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/40 flex items-center justify-end">
+                <button id="btnClosePayDetailModal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Close</button>
             </div>
         </div>
     </div>
@@ -884,7 +1108,8 @@
         const tabViews = {
             overview: document.getElementById('view-overview'),
             customers: document.getElementById('view-customers'),
-            invoices: document.getElementById('view-invoices')
+            invoices: document.getElementById('view-invoices'),
+            payments: document.getElementById('view-payments')
         };
 
         const tabHeaders = {
@@ -899,6 +1124,10 @@
             invoices: {
                 title: 'Billing & Invoices',
                 subtitle: 'Generate billing statements, filter payment statuses, and download PDF invoices'
+            },
+            payments: {
+                title: 'Payment Gateway & Transactions',
+                subtitle: 'Process mock payments, monitor settlement status, and inspect transaction references'
             }
         };
 
@@ -989,7 +1218,39 @@
         const prevUnusedCredit = document.getElementById('prevUnusedCredit');
         const prevNewCharge = document.getElementById('prevNewCharge');
         const prevAmountDue = document.getElementById('prevAmountDue');
+        const prevTaxAmount = document.getElementById('prevTaxAmount');
+        const prevTotalDue = document.getElementById('prevTotalDue');
         let selectedProrationPlanId = null;
+
+        // Payments Elements
+        const sidebarPaymentsBadge = document.getElementById('sidebarPaymentsBadge');
+        const payStatTotal = document.getElementById('payStatTotal');
+        const payStatSuccess = document.getElementById('payStatSuccess');
+        const payStatFailed = document.getElementById('payStatFailed');
+        const payStatVolume = document.getElementById('payStatVolume');
+        const paymentsTableBody = document.getElementById('paymentsTableBody');
+        const paymentSearchInput = document.getElementById('paymentSearchInput');
+        const paymentStatusFilter = document.getElementById('paymentStatusFilter');
+        const refreshPaymentsBtn = document.getElementById('refreshPaymentsBtn');
+        let paymentSearchTimeout = null;
+
+        // Payment Processing Modal Elements
+        const paymentModal = document.getElementById('paymentModal');
+        const closePaymentModalBtn = document.getElementById('closePaymentModalBtn');
+        const btnCancelPayment = document.getElementById('btnCancelPayment');
+        const btnSubmitPayment = document.getElementById('btnSubmitPayment');
+        const payModalInvoiceNumber = document.getElementById('payModalInvoiceNumber');
+        const payModalCustomer = document.getElementById('payModalCustomer');
+        const payModalAmount = document.getElementById('payModalAmount');
+        const payModalSimulationSelect = document.getElementById('payModalSimulationSelect');
+        let activePayingInvoiceId = null;
+        let activePayingAmount = null;
+
+        // Payment Detail Receipt Modal Elements
+        const paymentDetailModal = document.getElementById('paymentDetailModal');
+        const closePayDetailModalBtn = document.getElementById('closePayDetailModalBtn');
+        const btnClosePayDetailModal = document.getElementById('btnClosePayDetailModal');
+        const paymentDetailModalBody = document.getElementById('paymentDetailModalBody');
 
         // Mobile Sidebar Controls
         function openSidebar() {
@@ -1035,6 +1296,8 @@
                 fetchCustomers();
             } else if (tabKey === 'invoices') {
                 fetchInvoices();
+            } else if (tabKey === 'payments') {
+                fetchPayments();
             }
         }
 
@@ -1098,10 +1361,33 @@
             if (normalized === 'unpaid') {
                 return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Unpaid</span>';
             }
+            if (normalized === 'failed') {
+                return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Failed</span>';
+            }
+            if (normalized === 'refunded') {
+                return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-400 border border-purple-500/30"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Refunded</span>';
+            }
             if (normalized === 'void') {
-                return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Void</span>';
+                return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700"><span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>Void</span>';
             }
             return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(status)}</span>`;
+        }
+
+        function getPaymentStatusBadgeHtml(status) {
+            const normalized = (status || '').toLowerCase();
+            if (normalized === 'success') {
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Success</span>';
+            }
+            if (normalized === 'failed') {
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Failed</span>';
+            }
+            if (normalized === 'refunded') {
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-400 border border-purple-500/30"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Refunded</span>';
+            }
+            if (normalized === 'pending') {
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Pending</span>';
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(status)}</span>`;
         }
 
         function highlightActiveNode(status) {
@@ -1200,7 +1486,7 @@
                 allPlans = await res.json();
 
                 const optionsHtml = allPlans.map(p =>
-                    `<option value="${p.id}">${escapeHtml(p.name)} ($${p.price.toFixed(2)} / ${escapeHtml(p.billing_interval)})</option>`
+                    `<option value="${p.id}">${escapeHtml(p.name)} (₹${p.price.toFixed(2)} / ${escapeHtml(p.billing_interval)})</option>`
                 ).join('');
 
                 changePlanSelect.innerHTML = optionsHtml || '<option value="">No active plans available</option>';
@@ -1247,7 +1533,7 @@
                     const pName = sub.plan_name || 'Pro Plan';
                     const pPrice = parseFloat(sub.plan_price || 1000.0);
                     planName.textContent = pName;
-                    planPrice.textContent = `$${pPrice.toFixed(2)}`;
+                    planPrice.textContent = `₹${pPrice.toFixed(2)}`;
                     subId.textContent = `#${sub.id}`;
                     subStartDate.textContent = sub.start_date ? new Date(sub.start_date).toLocaleDateString() : '-';
                     subEndDate.textContent = sub.end_date ? new Date(sub.end_date).toLocaleDateString() : 'Active (None)';
@@ -1344,10 +1630,27 @@
 
                     if (calc.net_amount_due >= 0) {
                         prevAmountDue.textContent = `₹${calc.net_amount_due.toFixed(2)}`;
-                        prevAmountDue.className = 'font-extrabold text-indigo-400 font-mono text-base';
+                        prevAmountDue.className = 'font-semibold text-indigo-300 font-mono';
                     } else {
                         prevAmountDue.textContent = `-₹${Math.abs(calc.net_amount_due).toFixed(2)} (Credit)`;
-                        prevAmountDue.className = 'font-extrabold text-emerald-400 font-mono text-base';
+                        prevAmountDue.className = 'font-semibold text-emerald-400 font-mono';
+                    }
+
+                    if (calc.tax_amount !== undefined) {
+                        prevTaxAmount.textContent = `+₹${calc.tax_amount.toFixed(2)}`;
+                    } else {
+                        prevTaxAmount.textContent = '+₹0.00';
+                    }
+
+                    if (calc.total_amount_due !== undefined) {
+                        prevTotalDue.textContent = `₹${calc.total_amount_due.toFixed(2)}`;
+                        prevTotalDue.className = 'font-extrabold text-indigo-400 font-mono text-base';
+                    } else if (calc.net_amount_due >= 0) {
+                        prevTotalDue.textContent = `₹${(calc.net_amount_due * 1.18).toFixed(2)}`;
+                        prevTotalDue.className = 'font-extrabold text-indigo-400 font-mono text-base';
+                    } else {
+                        prevTotalDue.textContent = `₹0.00 (Credit Memo)`;
+                        prevTotalDue.className = 'font-extrabold text-emerald-400 font-mono text-base';
                     }
 
                     prorationPreviewModal.classList.remove('hidden');
@@ -1405,7 +1708,15 @@
                     await fetchDashboardData();
                     await fetchPlanHistory(currentSubscriptionId);
                     await fetchInvoices();
+                    await fetchPayments();
                     await fetchGlobalAuditLogs();
+
+                    // If an adjustment invoice was issued, invite user to pay
+                    if (data.invoice_id && netDue > 0) {
+                        const invNum = data.invoice_number || `INV-${data.invoice_id}`;
+                        const totAmt = (netDue * 1.18);
+                        openPaymentModal(data.invoice_id, invNum, totAmt, userName.textContent);
+                    }
                 } catch (err) {
                     showError('Upgrade failed: ' + err.message);
                 } finally {
@@ -1694,7 +2005,7 @@
                 invStatTotal.textContent = invoices.length;
                 invStatPaid.textContent = paidCount;
                 invStatUnpaid.textContent = unpaidCount;
-                invStatRevenue.textContent = `$${totalAmountSum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                invStatRevenue.textContent = `₹${totalAmountSum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
                 if (!invoices || invoices.length === 0) {
                     invoicesTableBody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No invoices found. Click "Generate Pending Invoices" to issue invoices for active billing cycles.</td></tr>';
@@ -1703,9 +2014,19 @@
 
                 invoicesTableBody.innerHTML = invoices.map(inv => {
                     const invDate = inv.invoice_date ? new Date(inv.invoice_date).toISOString().slice(0, 10) : '-';
-                    const amountStr = `$${Number(inv.total_amount || 0).toFixed(2)}`;
+                    const amountStr = `₹${Number(inv.total_amount || 0).toFixed(2)}`;
                     const customerDisplay = inv.customer_name || `Customer #${inv.customer_id}`;
                     const planDisplay = inv.plan_name || `Subscription #${inv.subscription_id}`;
+                    const isPayable = (inv.status === 'unpaid' || inv.status === 'failed');
+
+                    const payBtnHtml = isPayable ? `
+                        <button onclick="openPaymentModal(${inv.id}, '${escapeHtml(inv.invoice_number)}', ${inv.total_amount}, '${escapeHtml(customerDisplay)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition inline-flex items-center gap-1 shadow-md shadow-emerald-600/20">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            <span>Pay Now</span>
+                        </button>
+                    ` : '';
 
                     return `
                         <tr class="hover:bg-slate-800/40 transition">
@@ -1720,6 +2041,7 @@
                             <td class="py-3.5 px-4 text-center">${getInvoiceStatusBadgeHtml(inv.status)}</td>
                             <td class="py-3.5 px-4 text-right">
                                 <div class="inline-flex items-center gap-2">
+                                    ${payBtnHtml}
                                     <button onclick="openInvoiceDetail(${inv.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-semibold transition">
                                         Details
                                     </button>
@@ -1776,14 +2098,25 @@
 
                 const invDate = inv.invoice_date ? new Date(inv.invoice_date).toISOString().slice(0, 10) : '-';
                 const dueDate = inv.due_date ? new Date(inv.due_date).toISOString().slice(0, 10) : '-';
+                const isPayable = (inv.status === 'unpaid' || inv.status === 'failed');
+
                 const itemsHtml = (inv.line_items || []).map(item => `
                     <tr class="border-b border-slate-800/80">
                         <td class="py-2.5 px-3 text-white font-medium">${escapeHtml(item.description)}</td>
-                        <td class="py-2.5 px-3 text-center text-slate-400 capitalize">${escapeHtml(item.billing_interval)}</td>
-                        <td class="py-2.5 px-3 text-center text-slate-400">${item.quantity}</td>
-                        <td class="py-2.5 px-3 text-right font-mono text-slate-200">$${Number(item.amount).toFixed(2)}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 capitalize">${escapeHtml(item.billing_interval || 'monthly')}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-400">${item.quantity || 1}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-slate-200">₹${Number(item.amount).toFixed(2)}</td>
                     </tr>
                 `).join('');
+
+                const payInvoiceBtnHtml = isPayable ? `
+                    <button onclick="closeInvoiceModal(); openPaymentModal(${inv.id}, '${escapeHtml(inv.invoice_number)}', ${inv.total_amount}, '${escapeHtml(inv.customer_name || 'Customer')}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-600/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span>Pay Invoice Now</span>
+                    </button>
+                ` : '';
 
                 modalInvoiceBody.innerHTML = `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
@@ -1815,19 +2148,20 @@
                         </table>
                     </div>
 
-                    <div class="flex justify-end">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <div>${payInvoiceBtnHtml}</div>
                         <div class="w-full sm:w-64 space-y-2 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
                             <div class="flex justify-between text-slate-400">
                                 <span>Subtotal</span>
-                                <span class="font-mono text-slate-200">$${Number(inv.subtotal).toFixed(2)}</span>
+                                <span class="font-mono text-slate-200">₹${Number(inv.subtotal).toFixed(2)}</span>
                             </div>
                             <div class="flex justify-between text-slate-400">
                                 <span>Standard Tax (18%)</span>
-                                <span class="font-mono text-slate-200">$${Number(inv.tax_amount).toFixed(2)}</span>
+                                <span class="font-mono text-slate-200">₹${Number(inv.tax_amount).toFixed(2)}</span>
                             </div>
                             <div class="flex justify-between pt-2 border-t border-slate-800 text-sm font-bold text-white">
                                 <span>Total</span>
-                                <span class="font-mono text-indigo-400">$${Number(inv.total_amount).toFixed(2)}</span>
+                                <span class="font-mono text-indigo-400">₹${Number(inv.total_amount).toFixed(2)}</span>
                             </div>
                         </div>
                     </div>
@@ -1848,6 +2182,231 @@
         modalCloseFooterBtn.addEventListener('click', closeInvoiceModal);
         invoiceDetailModal.addEventListener('click', (e) => {
             if (e.target === invoiceDetailModal) closeInvoiceModal();
+        });
+
+        // ==================================================
+        // PAYMENTS & TRANSACTIONS LOGIC
+        // ==================================================
+        async function fetchPayments() {
+            try {
+                const searchVal = paymentSearchInput.value.trim();
+                const statusVal = paymentStatusFilter.value;
+
+                const params = new URLSearchParams();
+                if (searchVal) params.set('search', searchVal);
+                if (statusVal) params.set('status', statusVal);
+
+                const queryString = params.toString();
+                const url = queryString ? `/payments?${queryString}` : '/payments';
+
+                const res = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Failed to load payments');
+                const payments = await res.json();
+
+                // Update sidebar badge when unfiltered
+                if (!searchVal && !statusVal) {
+                    sidebarPaymentsBadge.textContent = payments.length;
+                    sidebarPaymentsBadge.classList.remove('hidden');
+                }
+
+                // Summary KPIs
+                const successCount = payments.filter(p => (p.status || '').toLowerCase() === 'success').length;
+                const failedCount = payments.filter(p => (p.status || '').toLowerCase() === 'failed').length;
+                const totalVolume = payments
+                    .filter(p => (p.status || '').toLowerCase() === 'success')
+                    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+                payStatTotal.textContent = payments.length;
+                payStatSuccess.textContent = successCount;
+                payStatFailed.textContent = failedCount;
+                payStatVolume.textContent = `₹${totalVolume.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+                if (!payments || payments.length === 0) {
+                    paymentsTableBody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-500">No payment records found. Use "Pay Now" on unpaid invoices to test transactions.</td></tr>';
+                    return;
+                }
+
+                paymentsTableBody.innerHTML = payments.map(p => {
+                    const payDate = p.payment_date ? new Date(p.payment_date).toLocaleString() : (p.created_at ? new Date(p.created_at).toLocaleString() : '-');
+                    const amtStr = `₹${Number(p.amount || 0).toFixed(2)}`;
+                    const customerDisplay = p.customer_name || `Customer #${p.customer_id || '-'}`;
+                    const methodDisplay = (p.payment_method || 'card').toUpperCase().replace('_', ' ');
+
+                    const isRetryable = (p.status === 'failed');
+                    const retryBtnHtml = isRetryable ? `
+                        <button onclick="openPaymentModal(${p.invoice_id}, '${escapeHtml(p.invoice_number || '')}', ${p.amount}, '${escapeHtml(customerDisplay)}')" class="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[10px] font-semibold transition">
+                            Retry
+                        </button>
+                    ` : '';
+
+                    return `
+                        <tr class="hover:bg-slate-800/40 transition">
+                            <td class="py-3 px-4 font-mono font-bold text-emerald-400">${escapeHtml(p.transaction_id || p.payment_reference)}</td>
+                            <td class="py-3 px-4 font-mono text-indigo-300">${escapeHtml(p.invoice_number || '#' + p.invoice_id)}</td>
+                            <td class="py-3 px-4 text-white font-medium">${escapeHtml(customerDisplay)}</td>
+                            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px] border border-slate-700">${escapeHtml(methodDisplay)}</span></td>
+                            <td class="py-3 px-4 text-right font-mono font-bold text-white">${amtStr}</td>
+                            <td class="py-3 px-4 text-center">${getPaymentStatusBadgeHtml(p.status)}</td>
+                            <td class="py-3 px-4 text-slate-400 font-mono text-[11px]">${payDate}</td>
+                            <td class="py-3 px-4 text-right">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button onclick="openPaymentDetail(${p.id})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-semibold transition">
+                                        Receipt
+                                    </button>
+                                    ${retryBtnHtml}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Failed to load payments:', err);
+                paymentsTableBody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-rose-400">Error loading payments. Please retry.</td></tr>';
+            }
+        }
+
+        // Pay Modal Functions
+        function openPaymentModal(invoiceId, invoiceNumber, amount, customerName) {
+            activePayingInvoiceId = invoiceId;
+            activePayingAmount = amount;
+            payModalInvoiceNumber.textContent = invoiceNumber || `INV-#${invoiceId}`;
+            payModalCustomer.textContent = customerName || 'Valued Customer';
+            payModalAmount.textContent = `₹${Number(amount || 0).toFixed(2)}`;
+            payModalSimulationSelect.value = '';
+
+            paymentModal.classList.remove('hidden');
+            paymentModal.classList.add('flex');
+        }
+
+        function closePaymentModal() {
+            paymentModal.classList.add('hidden');
+            paymentModal.classList.remove('flex');
+            activePayingInvoiceId = null;
+            activePayingAmount = null;
+        }
+
+        closePaymentModalBtn.addEventListener('click', closePaymentModal);
+        btnCancelPayment.addEventListener('click', closePaymentModal);
+        paymentModal.addEventListener('click', (e) => {
+            if (e.target === paymentModal) closePaymentModal();
+        });
+
+        btnSubmitPayment.addEventListener('click', async () => {
+            if (!activePayingInvoiceId) return;
+            const selectedMethodRadio = document.querySelector('input[name="paymentMethodRadio"]:checked');
+            const method = selectedMethodRadio ? selectedMethodRadio.value : 'card';
+            const simOutcome = payModalSimulationSelect.value || null;
+
+            btnSubmitPayment.disabled = true;
+            btnSubmitPayment.classList.add('opacity-75', 'cursor-not-allowed');
+
+            try {
+                const res = await fetch('/payments/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        invoice_id: activePayingInvoiceId,
+                        amount: activePayingAmount,
+                        payment_method: method,
+                        simulate_outcome: simOutcome
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Payment processing failed');
+
+                closePaymentModal();
+
+                if (data.payment.status === 'success') {
+                    showSuccess(`Payment Successful! Transaction ID: ${data.payment.transaction_id}. Invoice marked as Paid.`);
+                } else {
+                    showError(`Payment Rejected by Gateway! Transaction ID: ${data.payment.transaction_id}. Please retry.`);
+                }
+
+                await fetchInvoices();
+                await fetchPayments();
+                await fetchDashboardData();
+            } catch (err) {
+                showError('Payment failed: ' + err.message);
+            } finally {
+                btnSubmitPayment.disabled = false;
+                btnSubmitPayment.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        });
+
+        // Payment Receipt Detail Modal
+        async function openPaymentDetail(paymentId) {
+            try {
+                const res = await fetch(`/payments/${paymentId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Failed to load payment detail.');
+                const p = await res.json();
+
+                const payDate = p.payment_date ? new Date(p.payment_date).toLocaleString() : (p.created_at ? new Date(p.created_at).toLocaleString() : 'N/A');
+                paymentDetailModalBody.innerHTML = `
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
+                        <div class="text-[10px] uppercase font-bold tracking-widest text-slate-500">Gateway Transaction Reference</div>
+                        <div class="text-xl font-extrabold text-emerald-400 font-mono tracking-wider">${escapeHtml(p.transaction_id || p.payment_reference)}</div>
+                        <div>${getPaymentStatusBadgeHtml(p.status)}</div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                            <span class="text-slate-400">Invoice Number</span>
+                            <span class="font-mono font-bold text-white">${escapeHtml(p.invoice_number || '#' + p.invoice_id)}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                            <span class="text-slate-400">Customer</span>
+                            <span class="font-semibold text-white">${escapeHtml(p.customer_name || 'Customer #' + p.customer_id)}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                            <span class="text-slate-400">Payment Method</span>
+                            <span class="uppercase font-mono text-slate-200">${escapeHtml((p.payment_method || 'card').replace('_', ' '))}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                            <span class="text-slate-400">Total Settled</span>
+                            <span class="font-mono font-extrabold text-emerald-400 text-sm">₹${Number(p.amount).toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span class="text-slate-400">Settlement Date</span>
+                            <span class="font-mono text-slate-300 text-[11px]">${payDate}</span>
+                        </div>
+                    </div>
+                `;
+
+                paymentDetailModal.classList.remove('hidden');
+                paymentDetailModal.classList.add('flex');
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        function closePaymentDetailModal() {
+            paymentDetailModal.classList.add('hidden');
+            paymentDetailModal.classList.remove('flex');
+        }
+
+        closePayDetailModalBtn.addEventListener('click', closePaymentDetailModal);
+        btnClosePayDetailModal.addEventListener('click', closePaymentDetailModal);
+        paymentDetailModal.addEventListener('click', (e) => {
+            if (e.target === paymentDetailModal) closePaymentDetailModal();
+        });
+
+        // Filter event listeners for Payments
+        paymentSearchInput.addEventListener('input', () => {
+            clearTimeout(paymentSearchTimeout);
+            paymentSearchTimeout = setTimeout(fetchPayments, 220);
+        });
+        paymentStatusFilter.addEventListener('change', () => fetchPayments());
+        refreshPaymentsBtn.addEventListener('click', () => {
+            fetchPayments();
+            showSuccess('Payment transactions refreshed.');
         });
 
         // Generate Invoices Button
@@ -1891,10 +2450,16 @@
         // Expose functions globally for inline row handlers
         window.downloadInvoicePdf = downloadInvoicePdf;
         window.openInvoiceDetail = openInvoiceDetail;
+        window.openPaymentModal = openPaymentModal;
+        window.openPaymentDetail = openPaymentDetail;
 
         // Initialize Dashboard
         fetchPlans();
         fetchDashboardData();
+        fetchPayments();
+    </script>
+</body>
+</html>
     </script>
 </body>
 </html>

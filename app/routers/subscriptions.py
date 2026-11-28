@@ -18,6 +18,7 @@ from app.models import (
     BillingCycleStatus,
     AuditLog,
     ProrationAdjustment,
+    PlanChangeHistory,
     Invoice,
     SubscriptionStatus,
     utc_now,
@@ -235,9 +236,14 @@ def create_subscription(
 # ==========================================
 
 @router.get(
-    "/{id}/proration-preview",
+    "/{id}/change-plan/preview",
     response_model=ProrationPreviewResponse,
     summary="Preview proration credit, charge, and amount due for a plan change",
+)
+@router.get(
+    "/{id}/proration-preview",
+    response_model=ProrationPreviewResponse,
+    include_in_schema=False,
 )
 def preview_plan_change_proration(
     id: int,
@@ -249,7 +255,7 @@ def preview_plan_change_proration(
     - Calculates remaining days in current billing cycle
     - Calculates unused current plan credit
     - Calculates new plan charge for remaining days
-    - Computes net amount due
+    - Computes net amount due and standard 18% GST
     """
     sub = db.query(Subscription).filter(Subscription.id == id).first()
     if not sub:
@@ -297,8 +303,8 @@ def change_subscription_plan(
     - Validates subscription exists and is not cancelled.
     - Validates target plan exists and is not archived.
     - Calculates unused credit, remaining charge, and net amount due.
-    - Generates adjustment invoice if net amount due > 0.
-    - Records ProrationAdjustment and AuditLog (action="PLAN_CHANGED").
+    - Generates adjustment invoice if net amount due > 0 with itemized line items and 18% GST.
+    - Records PlanChangeHistory, ProrationAdjustment, and AuditLog (action="PLAN_CHANGED").
     - Updates subscription.plan_id and returns updated subscription with proration details.
     """
     sub = db.query(Subscription).filter(Subscription.id == id).first()
@@ -352,6 +358,9 @@ def change_subscription_plan(
             unused_credit=adjustment.unused_credit,
             new_plan_charge=adjustment.new_plan_charge,
             net_amount_due=adjustment.net_amount_due,
+            credit_amount=adjustment.unused_credit,
+            charge_amount=adjustment.new_plan_charge,
+            adjustment_amount=adjustment.net_amount_due,
             invoice_id=inv.id if inv else None,
             invoice_number=inv.invoice_number if inv else None,
             created_at=adjustment.created_at,
@@ -381,9 +390,14 @@ def change_subscription_plan(
 
 
 @router.get(
-    "/{id}/plan-history",
+    "/{id}/plan-changes",
     response_model=List[PlanChangeHistoryItem],
     summary="Get plan change and proration history for a subscription",
+)
+@router.get(
+    "/{id}/plan-history",
+    response_model=List[PlanChangeHistoryItem],
+    include_in_schema=False,
 )
 def get_plan_change_history(
     id: int,
@@ -413,15 +427,22 @@ def get_plan_change_history(
         items.append(
             PlanChangeHistoryItem(
                 id=a.id,
+                subscription_id=a.subscription_id,
+                old_plan_id=a.old_plan_id,
+                new_plan_id=a.new_plan_id,
                 old_plan_name=a.old_plan_name,
                 new_plan_name=a.new_plan_name,
                 remaining_days=a.remaining_days,
                 unused_credit=a.unused_credit,
                 new_plan_charge=a.new_plan_charge,
                 net_amount_due=a.net_amount_due,
+                credit_amount=a.unused_credit,
+                charge_amount=a.new_plan_charge,
+                adjustment_amount=a.net_amount_due,
                 invoice_id=a.invoice_id,
                 invoice_number=inv_num,
                 created_at=a.created_at,
+                changed_at=a.created_at,
                 formatted_date=dt_str,
             )
         )

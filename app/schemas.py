@@ -189,6 +189,11 @@ class ProrationPreviewResponse(BaseModel):
     unused_credit: float
     new_plan_charge: float
     net_amount_due: float
+    tax_amount: float = 0.0
+    total_amount_due: float = 0.0
+    credit_amount: Optional[float] = None
+    charge_amount: Optional[float] = None
+    adjustment_amount: Optional[float] = None
     action_type: str  # "upgrade", "downgrade", "no_change"
 
 
@@ -205,6 +210,9 @@ class ProrationAdjustmentResponse(BaseModel):
     unused_credit: float
     new_plan_charge: float
     net_amount_due: float
+    credit_amount: Optional[float] = None
+    charge_amount: Optional[float] = None
+    adjustment_amount: Optional[float] = None
     invoice_id: Optional[int] = None
     invoice_number: Optional[str] = None
     created_at: datetime
@@ -215,15 +223,22 @@ class ProrationAdjustmentResponse(BaseModel):
 
 class PlanChangeHistoryItem(BaseModel):
     id: int
+    subscription_id: Optional[int] = None
+    old_plan_id: Optional[int] = None
+    new_plan_id: Optional[int] = None
     old_plan_name: str
     new_plan_name: str
     remaining_days: int
     unused_credit: float
     new_plan_charge: float
     net_amount_due: float
+    credit_amount: Optional[float] = None
+    charge_amount: Optional[float] = None
+    adjustment_amount: Optional[float] = None
     invoice_id: Optional[int] = None
     invoice_number: Optional[str] = None
     created_at: datetime
+    changed_at: Optional[datetime] = None
     formatted_date: Optional[str] = None
 
     class Config:
@@ -315,8 +330,10 @@ class InvoiceResponse(BaseModel):
     invoice_date: datetime
     due_date: datetime
     subtotal: float
+    tax_rate: float = 18.0
     tax_amount: float
     total_amount: float
+    line_items: Optional[Any] = None
     status: str
     created_at: datetime
     updated_at: datetime
@@ -368,6 +385,62 @@ class BillingCycleResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ==========================================
+# Payment & Webhook Schemas
+# ==========================================
+
+class PaymentProcessRequest(BaseModel):
+    invoice_id: int = Field(..., example=1)
+    amount: Optional[float] = Field(None, ge=0.0, example=590.0)
+    payment_method: Optional[str] = Field("card", example="card")  # card, upi, bank_transfer, net_banking
+    simulate_outcome: Optional[str] = Field(None, description="'success', 'failed', or null for realistic auto simulation", example="success")
+
+
+class PaymentResponse(BaseModel):
+    id: int
+    invoice_id: int
+    invoice_number: Optional[str] = None
+    customer_id: Optional[int] = None
+    customer_name: Optional[str] = None
+    customer_email: Optional[str] = None
+    subscription_id: Optional[int] = None
+    payment_reference: str
+    transaction_id: Optional[str] = None
+    amount: float
+    payment_method: str
+    status: str
+    payment_date: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class PaymentProcessResponse(BaseModel):
+    payment: PaymentResponse
+    invoice_status: str
+    subscription_status: Optional[str] = None
+    message: str
+
+
+class PaymentWebhookRequest(BaseModel):
+    event: str = Field(..., description="'payment_success', 'payment_failed', 'payment_refunded'", example="payment_success")
+    transaction_id: str = Field(..., example="TXN8A9B7C1D")
+    invoice_id: int = Field(..., example=1)
+    amount: Optional[float] = Field(None, example=590.0)
+    timestamp: Optional[datetime] = None
+
+
+class PaymentWebhookResponse(BaseModel):
+    status: str
+    event: str
+    invoice_id: int
+    invoice_status: str
+    subscription_status: Optional[str] = None
+    message: str
 
 
 # ==========================================
